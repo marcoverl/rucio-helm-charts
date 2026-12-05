@@ -287,6 +287,47 @@ ingress:
   #     -----BEGIN CERTIFICATE-----
   #     -----END CERTIFICATE-----
 
+## Gateway API parameters
+gatewayAPI:
+  enabled: false
+  httpRoute:
+    enabled: false
+    annotations: {}
+    parentRefs:
+      - name: gateway-name
+        namespace: ""
+        sectionName: ""
+    hostnames:
+    #  - my.rucio.test
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+
+  tlsRoute:
+    enabled: false
+    annotations: {}
+    parentRefs:
+      - name: gateway-name
+        namespace: ""
+        sectionName: ""
+    hostnames:
+    #  - my.rucio.test
+
+  referenceGrant:
+    enabled: false
+    annotations: {}
+    name: allow-traefik-gateway-tls
+    from:
+      - group: "" # Use gateway.networking.k8s.io for Gateway/HTTPRoute/GRPCRoute/TLSRoute/TCPRoute/UDPRoute, "" for core, and so on
+        kind: "" # the resource kind (Gateway, HTTPRoute, ...)
+        namespace: "" # namespace: the namespace the referencing resource lives in
+    to:
+      - group: "" # for core resources like Secret and Service
+        kind: "" # Secret, Service, ConfigMap, etc.
+        name: "" # (optional): restricts the grant to a single named object. If omitted, the grant covers all objects of that kind in the namespace
+
 ## values used to configure Rucio
 config:
   # common:

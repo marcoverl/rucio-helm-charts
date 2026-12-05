@@ -1,0 +1,117 @@
+{{- if gt .Values.replicaCount 0.0 -}}
+{{- if .Values.gatewayAPI.enabled -}}
+{{- $fullName := include "rucio.fullname" . -}}
+{{- if .Values.gatewayAPI.httpRoute.enabled -}}
+{{- $httpRoute := .Values.gatewayAPI.httpRoute -}}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ $fullName }}
+  labels:
+    app: {{ template "rucio.name" . }}
+    chart: {{ template "rucio.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+{{- with $httpRoute.annotations }}
+  annotations:
+{{ toYaml . | indent 4 }}
+{{- end }}
+spec:
+  parentRefs:
+    {{- range $httpRoute.parentRefs }}
+    - name: {{ .name }}
+      {{- if .namespace }}
+      namespace: {{ .namespace }}
+      {{- end }}
+      {{- if .sectionName }}
+      sectionName: {{ .sectionName }}
+      {{- end }}
+    {{- end }}
+  {{- if $httpRoute.hostnames }}
+  hostnames:
+    {{- range $httpRoute.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  {{- end }}
+  rules:
+    {{- if $httpRoute.rules }}
+    {{- range $httpRoute.rules }}
+    - {{- if .matches }}
+      matches:
+        {{- range .matches }}
+        - path:
+            type: {{ .path.type }}
+            value: {{ .path.value }}
+        {{- end }}
+      {{- end }}
+      backendRefs:
+        - name: {{ $fullName }}
+          port: {{ $.Values.service.port }}
+    {{- end }}
+    {{- end }}
+{{- end }}
+{{- if .Values.gatewayAPI.tlsRoute.enabled -}}
+{{- $tlsRoute := .Values.gatewayAPI.tlsRoute -}}
+apiVersion: gateway.networking.k8s.io/v1
+kind: TLSRoute
+metadata:
+  name: {{ $fullName }}
+  labels:
+    app: {{ template "rucio.name" . }}
+    chart: {{ template "rucio.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+{{- with $tlsRoute.annotations }}
+  annotations:
+{{ toYaml . | indent 4 }}
+{{- end }}
+spec:
+  parentRefs:
+    {{- range $tlsRoute.parentRefs }}
+    - name: {{ .name }}
+      {{- if .namespace }}
+      namespace: {{ .namespace }}
+      {{- end }}
+      {{- if .sectionName }}
+      sectionName: {{ .sectionName }}
+      {{- end }}
+    {{- end }}
+  {{- if $tlsRoute.hostnames }}
+  hostnames:
+    {{- range $tlsRoute.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  {{- end }}
+  rules:
+      backendRefs:
+        - name: {{ $fullName }}
+          port: {{ $.Values.service.port }}
+{{- end }}
+{{- if .Values.gatewayAPI.referenceGrant.enabled -}}
+{{- $referenceGrant := .Values.gatewayAPI.referenceGrant -}}
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: $referenceGrant.name
+spec:
+  from:
+    {{- range $referenceGrant.from }}
+    - group: {{ .group }}
+      kind: {{ .kind }}
+      namespace: {{ . namespace }}
+    {{- end }}
+  to:
+    {{- range $referenceGrant.from }}
+      {{- if .group }}
+    - group: {{ .group }}
+      {{- else }}
+    - group: ""
+      {{- end }}
+      kind: {{ .kind }}
+      {{- if .name }}
+      name: {{ .name }}
+      {{- end }}
+    {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
