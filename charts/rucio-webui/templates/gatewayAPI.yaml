@@ -52,7 +52,7 @@ spec:
             value: {{ .path.value }}
         {{- end }}
       {{- end }}
-      {{- if .backendRefs }
+      {{- if .backendRefs }}
       backendRefs:
         {{- range .backendRefs }}
         {{- if .name }}
