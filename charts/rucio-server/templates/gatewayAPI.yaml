@@ -52,6 +52,7 @@ spec:
 {{- end }}
 {{- if .Values.gatewayAPI.tlsRoute.enabled -}}
 {{- $tlsRoute := .Values.gatewayAPI.tlsRoute -}}
+---
 apiVersion: gateway.networking.k8s.io/v1
 kind: TLSRoute
 metadata:
@@ -89,6 +90,7 @@ spec:
 {{- end }}
 {{- if .Values.gatewayAPI.referenceGrant.enabled -}}
 {{- $referenceGrant := .Values.gatewayAPI.referenceGrant -}}
+---
 apiVersion: gateway.networking.k8s.io/v1beta1
 kind: ReferenceGrant
 metadata:
@@ -97,8 +99,12 @@ spec:
   from:
     {{- range $referenceGrant.from }}
     - group: {{ .group }}
+      {{- if .kind }}
       kind: {{ .kind }}
-      namespace: {{ . namespace }}
+      {{- end }}
+      {{- if .namespace }}
+      namespace: {{ .namespace }}
+      {{- end }}
     {{- end }}
   to:
     {{- range $referenceGrant.from }}
