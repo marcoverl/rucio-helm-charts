@@ -294,9 +294,11 @@ gatewayAPI:
     enabled: false
     annotations: {}
     parentRefs:
-      - name: traefik-shared-gateway #  gateway name
+      - name: traefik-shared-gateway # gateway name
         namespace: "gateway-system"
         sectionName: "https"
+        port: 80 # service port
+        weight: 1 
     hostnames:
     #  - my.rucio.test
     rules:
@@ -309,9 +311,11 @@ gatewayAPI:
     enabled: false
     annotations: {}
     parentRefs:
-      - name: traefik-shared-gateway
+      - name: traefik-shared-gateway # gateway name
         namespace: "gateway-system"
         sectionName: "tls-passthrough-gw"
+        port: 443 # service port
+        weight: 1
     hostnames:
     #  - my.rucio.test
 

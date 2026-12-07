@@ -19,13 +19,21 @@ metadata:
 spec:
   parentRefs:
     {{- range $httpRoute.parentRefs }}
-    - name: {{ .name }}
-      {{- if .namespace }}
+    {{- if .group }}
+    - group: {{ .group }}
+    {{- end }}
+    {{- if .kind }}
+      kind: {{ .kind }}
+    {{- end }}
+    {{- if .name }}
+      name: {{ .name }}
+    {{- end }}
+    {{- if .namespace }}
       namespace: {{ .namespace }}
-      {{- end }}
-      {{- if .sectionName }}
+    {{- end }}
+    {{- if .sectionName }}
       sectionName: {{ .sectionName }}
-      {{- end }}
+    {{- end }}
     {{- end }}
   {{- if $httpRoute.hostnames }}
   hostnames:
@@ -44,9 +52,24 @@ spec:
             value: {{ .path.value }}
         {{- end }}
       {{- end }}
+      {{- if .backendRefs }
       backendRefs:
+        {{- range .backendRefs }}
+        {{- if .name }}
+        - name: {{ .name }}
+        {{- else }}
         - name: {{ $fullName }}
+        {{- end }}
+        {{- if .port }}
+          port: {{ .port }}
+        {{- else }}
           port: {{ $.Values.service.port }}
+        {{- end }}
+        {{- if .weight }}
+          weight: {{ .weight }}
+        {{- end }}
+        {{- end }}
+      {{- end }}
     {{- end }}
     {{- end }}
 {{- end }}
@@ -84,9 +107,25 @@ spec:
     {{- end }}
   {{- end }}
   rules:
+    {{- if $tlsRoute.rules }}
+    {{- range $tlsRoute.rules }}
+    - {{- if .backendRefs }}
       backendRefs:
+        {{- if .name }}
+        - name: {{ .name }}
+        {{- else }}
         - name: {{ $fullName }}
+        {{- end }}
+        {{- if .port }}
+          port: {{ .port }}
+        {{- else }}
           port: {{ $.Values.service.port }}
+        {{- end }}
+        {{- if .weight }}
+          weight: {{ .weight }}
+        {{- end }}
+  {{- end }}
+  {{- end }}
 {{- end }}
 {{- if .Values.gatewayAPI.referenceGrant.enabled -}}
 {{- $referenceGrant := .Values.gatewayAPI.referenceGrant -}}
@@ -98,25 +137,27 @@ metadata:
 spec:
   from:
     {{- range $referenceGrant.from }}
+    {{- if .group }}
     - group: {{ .group }}
-      {{- if .kind }}
+    {{- end }}
+    {{- if .kind }}
       kind: {{ .kind }}
-      {{- end }}
-      {{- if .namespace }}
+    {{- end }}
+    {{- if .namespace }}
       namespace: {{ .namespace }}
-      {{- end }}
+    {{- end }}
     {{- end }}
   to:
     {{- range $referenceGrant.from }}
-      {{- if .group }}
+    {{- if .group }}
     - group: {{ .group }}
-      {{- else }}
+    {{- else }}
     - group: ""
-      {{- end }}
+    {{- end }}
       kind: {{ .kind }}
-      {{- if .name }}
+    {{- if .name }}
       name: {{ .name }}
-      {{- end }}
+    {{- end }}
     {{- end }}
 {{- end }}
 {{- end }}
