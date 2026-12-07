@@ -287,16 +287,16 @@ ingress:
   #     -----BEGIN CERTIFICATE-----
   #     -----END CERTIFICATE-----
 
-## Gateway API parameters
+## Gateway API parameters: to be replaced with the values of your Gateway and ReferenceGrant resource
 gatewayAPI:
   enabled: false
   httpRoute:
     enabled: false
     annotations: {}
     parentRefs:
-      - name: gateway-name
-        namespace: ""
-        sectionName: ""
+      - name: traefik-shared-gateway #  gateway name
+        namespace: "gateway-system"
+        sectionName: "https"
     hostnames:
     #  - my.rucio.test
     rules:
@@ -309,9 +309,9 @@ gatewayAPI:
     enabled: false
     annotations: {}
     parentRefs:
-      - name: gateway-name
-        namespace: ""
-        sectionName: ""
+      - name: traefik-shared-gateway
+        namespace: "gateway-system"
+        sectionName: "tls-passthrough-gw"
     hostnames:
     #  - my.rucio.test
 
@@ -320,13 +320,13 @@ gatewayAPI:
     annotations: {}
     name: allow-traefik-gateway-tls
     from:
-      - group: "" # Use gateway.networking.k8s.io for Gateway/HTTPRoute/GRPCRoute/TLSRoute/TCPRoute/UDPRoute, "" for core, and so on
-        kind: "" # the resource kind (Gateway, HTTPRoute, ...)
-        namespace: "" # namespace: the namespace the referencing resource lives in
+      - group: "gateway.networking.k8s.io" # Use gateway.networking.k8s.io for Gateway/HTTPRoute/GRPCRoute/TLSRoute/TCPRoute/UDPRoute, "" for core, and so on
+        kind: "Gateway" # the resource kind (Gateway, HTTPRoute, ...)
+        namespace: "gateway-system" # namespace: the namespace the referencing resource lives in
     to:
       - group: "" # for core resources like Secret and Service
-        kind: "" # Secret, Service, ConfigMap, etc.
-        name: "" # (optional): restricts the grant to a single named object. If omitted, the grant covers all objects of that kind in the namespace
+        kind: "Secret" # Secret, Service, ConfigMap, etc.
+        #name: "" # (optional): restricts the grant to a single named object. If omitted, the grant covers all objects of that kind in the namespace
 
 ## values used to configure Rucio
 config:

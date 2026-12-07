@@ -95,6 +95,47 @@ ingress:
   tls:
     - secretName: rucio-webui.tls-secret
 
+## Gateway API parameters: to be replaced with the values of your Gateway and ReferenceGrant resource
+gatewayAPI:
+  enabled: false
+  httpRoute:
+    enabled: false
+    annotations: {}
+    parentRefs:
+      - name: traefik-shared-gateway #  gateway name
+        namespace: "gateway-system"
+        sectionName: "https"
+    hostnames:
+    #  - my.rucio.test
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+
+  tlsRoute:
+    enabled: false
+    annotations: {}
+    parentRefs:
+      - name: traefik-shared-gateway
+        namespace: "gateway-system"
+        sectionName: "tls-passthrough-gw"
+    hostnames:
+    #  - my.rucio.test
+
+  referenceGrant:
+    enabled: false
+    annotations: {}
+    name: allow-traefik-gateway-tls
+    from:
+      - group: "gateway.networking.k8s.io" # Use gateway.networking.k8s.io for Gateway/HTTPRoute/GRPCRoute/TLSRoute/TCPRoute/UDPRoute, "" for core, and so on
+        kind: "Gateway" # the resource kind (Gateway, HTTPRoute, ...)
+        namespace: "gateway-system" # namespace: the namespace the referencing resource lives in
+    to:
+      - group: "" # for core resources like Secret and Service
+        kind: "Secret" # Secret, Service, ConfigMap, etc.
+        #name: "" # (optional): restricts the grant to a single named object. If omitted, the grant covers all objects of that kind in the namespace
+
 secretMounts: []
 # - volumeName: gcssecret
 #   secretName: gcssecret
