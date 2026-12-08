@@ -1,4 +1,4 @@
-{{- if gt .Values.replicaCount 0.0 -}}
+{{- if gt (int .Values.replicaCount) 0 -}}
 {{- if .Values.gatewayAPI.enabled -}}
 {{- $fullName := include "rucio.fullname" . -}}
 {{- if .Values.gatewayAPI.httpRoute.enabled -}}
@@ -19,21 +19,19 @@ metadata:
 spec:
   parentRefs:
     {{- range $httpRoute.parentRefs }}
-    {{- if .group }}
-    - group: {{ .group }}
-    {{- end }}
-    {{- if .kind }}
+    - name: {{ .name }}
+      {{- if .group }}
+      group: {{ .group }}
+      {{- end }}
+      {{- if .kind }}
       kind: {{ .kind }}
-    {{- end }}
-    {{- if .name }}
-      name: {{ .name }}
-    {{- end }}
-    {{- if .namespace }}
+      {{- end }}
+      {{- if .namespace }}
       namespace: {{ .namespace }}
-    {{- end }}
-    {{- if .sectionName }}
+      {{- end }}
+      {{- if .sectionName }}
       sectionName: {{ .sectionName }}
-    {{- end }}
+      {{- end }}
     {{- end }}
   {{- if $httpRoute.hostnames }}
   hostnames:
@@ -42,39 +40,29 @@ spec:
     {{- end }}
   {{- end }}
   rules:
-    {{- if $httpRoute.rules }}
     {{- range $httpRoute.rules }}
     - {{- if .matches }}
       matches:
         {{- range .matches }}
         - path:
             type: {{ .path.type }}
-            value: {{ .path.value }}
+            value: {{ .path.value | quote }}
         {{- end }}
       {{- end }}
       {{- if .backendRefs }}
       backendRefs:
         {{- range .backendRefs }}
-        {{- if .name }}
-        - name: {{ .name }}
-        {{- else }}
-        - name: {{ $fullName }}
-        {{- end }}
-        {{- if .port }}
-          port: {{ .port }}
-        {{- else }}
-          port: {{ $.Values.service.port }}
-        {{- end }}
-        {{- if .weight }}
+        - name: {{ .name | default $fullName }}
+          port: {{ .port | default $.Values.service.port }}
+          {{- if .weight }}
           weight: {{ .weight }}
-        {{- end }}
+          {{- end }}
         {{- end }}
       {{- end }}
     {{- end }}
-    {{- end }}
 {{- end }}
-{{- if .Values.gatewayAPI.tlsRoute.enabled -}}
-{{- $tlsRoute := .Values.gatewayAPI.tlsRoute -}}
+{{- if .Values.gatewayAPI.tlsRoute.enabled }}
+{{- $tlsRoute := .Values.gatewayAPI.tlsRoute }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: TLSRoute
@@ -107,57 +95,43 @@ spec:
     {{- end }}
   {{- end }}
   rules:
-    {{- if $tlsRoute.rules }}
     {{- range $tlsRoute.rules }}
     - {{- if .backendRefs }}
       backendRefs:
-        {{- if .name }}
-        - name: {{ .name }}
-        {{- else }}
-        - name: {{ $fullName }}
-        {{- end }}
-        {{- if .port }}
-          port: {{ .port }}
-        {{- else }}
-          port: {{ $.Values.service.port }}
-        {{- end }}
-        {{- if .weight }}
+        {{- range .backendRefs }}
+        - name: {{ .name | default $fullName }}
+          port: {{ .port | default $.Values.service.port }}
+          {{- if .weight }}
           weight: {{ .weight }}
+          {{- end }}
         {{- end }}
-  {{- end }}
-  {{- end }}
+      {{- end }}
+    {{- end }}
 {{- end }}
-{{- if .Values.gatewayAPI.referenceGrant.enabled -}}
-{{- $referenceGrant := .Values.gatewayAPI.referenceGrant -}}
+{{- if .Values.gatewayAPI.referenceGrant.enabled }}
+{{- $referenceGrant := .Values.gatewayAPI.referenceGrant }}
 ---
 apiVersion: gateway.networking.k8s.io/v1beta1
 kind: ReferenceGrant
 metadata:
-  name: $referenceGrant.name
+  name: {{ $referenceGrant.name }}
+  {{- if $referenceGrant.namespace }}
+  namespace: {{ $referenceGrant.namespace }}
+  {{- end }}
 spec:
   from:
     {{- range $referenceGrant.from }}
-    {{- if .group }}
-    - group: {{ .group }}
-    {{- end }}
-    {{- if .kind }}
+    - group: {{ .group | default "gateway.networking.k8s.io" }}
       kind: {{ .kind }}
-    {{- end }}
-    {{- if .namespace }}
       namespace: {{ .namespace }}
     {{- end }}
-    {{- end }}
   to:
-    {{- range $referenceGrant.from }}
-    {{- if .group }}
-    - group: {{ .group }}
-    {{- else }}
-    - group: ""
-    {{- end }}
+    {{- range $referenceGrant.to }}
+    - group: {{ .group | default "" | quote }}
       kind: {{ .kind }}
-    {{- if .name }}
+      {{- if .name }}
       name: {{ .name }}
-    {{- end }}
+      {{- end }}
     {{- end }}
 {{- end }}
 {{- end }}
