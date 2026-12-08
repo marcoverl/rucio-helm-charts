@@ -302,10 +302,16 @@ gatewayAPI:
     hostnames:
     #  - my.rucio.test
     rules:
-      - matches:
-          - path:
-              type: PathPrefix
-              value: /
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: rucio-server
+        port: 80
+        weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
 
   tlsRoute:
     enabled: false
@@ -314,10 +320,15 @@ gatewayAPI:
       - name: traefik-shared-gateway # gateway name
         namespace: "gateway-system"
         sectionName: "tls-passthrough-gw"
-        port: 443 # service port
-        weight: 1
     hostnames:
     #  - my.rucio.test
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: rucio-auth
+        port: 443
+        weight: 1
 
   referenceGrant:
     enabled: false
