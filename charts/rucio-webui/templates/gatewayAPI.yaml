@@ -39,14 +39,16 @@ spec:
   {{- end }}
   rules:
     {{- range $httpRoute.rules }}
+      {{- if .backendRefs }}
     - backendRefs:
         {{- range .backendRefs }}
-        - group: {{ .group | default "" }}
+        - group: {{ .group | default "" | quote }}
           kind: {{ .kind | default "Service" }}
           name: {{ .name | default $fullName }}
           port: {{ .port | default $.Values.service.port }}
           weight: {{ if hasKey . "weight" }}{{ .weight }}{{ else }}1{{ end }}
         {{- end }}
+      {{- end }}
       {{- with .matches }}
       matches:
         {{- toYaml . | nindent 8 }}
@@ -93,8 +95,8 @@ spec:
   rules:
     {{- range $tlsRoute.rules }}
     - backendRefs:
-        {{- range .backendRefs }}
-        - group: {{ .group | default "" }}
+        {{- range (required "each tlsRoute rule needs backendRefs" .backendRefs) }}
+        - group: {{ .group | default "" | quote }}
           kind: {{ .kind | default "Service" }}
           name: {{ .name | default $fullName }}
           port: {{ .port | default $.Values.service.port }}
