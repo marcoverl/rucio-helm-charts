@@ -107,8 +107,8 @@ gatewayAPI:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: traefik-shared-gateway # gateway name
-      namespace: "gateway-system"
-      sectionName: "https"
+      namespace: gateway-system
+      sectionName: https
     rules:
     - backendRefs:
       - group: ""
@@ -117,12 +117,13 @@ gatewayAPI:
         port: 80
         weight: 1
       matches:
-        - path:
-            type: PathPrefix
-            value: /
+      - path:
+          type: PathPrefix
+          value: /
 
   tlsRoute:
     enabled: false
+    apiVersion: gateway.networking.k8s.io/v1
     annotations: {}
     hostnames:
     #  - my.rucio.test
@@ -130,8 +131,8 @@ gatewayAPI:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: traefik-shared-gateway # gateway name
-      namespace: "gateway-system"
-      sectionName: "tls-passthrough-gw"
+      namespace: gateway-system
+      sectionName: tls-passthrough-gw
     rules:
     - backendRefs:
       - group: ""
@@ -142,15 +143,16 @@ gatewayAPI:
 
   referenceGrant:
     enabled: false
+    apiVersion: gateway.networking.k8s.io/v1beta1
     annotations: {}
     name: allow-traefik-gateway-tls
     from:
-      - group: "gateway.networking.k8s.io" # Use gateway.networking.k8s.io for Gateway/HTTPRoute/GRPCRoute/TLSRoute/TCPRoute/UDPRoute, "" for core, and so on
-        kind: "Gateway" # the resource kind (Gateway, HTTPRoute, ...)
-        namespace: "gateway-system" # namespace: the namespace the referencing resource lives in
+      - group: gateway.networking.k8s.io # Use gateway.networking.k8s.io for Gateway/HTTPRoute/GRPCRoute/TLSRoute/TCPRoute/UDPRoute, "" for core, and so on
+        kind: Gateway # the resource kind (Gateway, HTTPRoute, ...)
+        namespace: gateway-system # namespace: the namespace the referencing resource lives in
     to:
       - group: "" # for core resources like Secret and Service
-        kind: "Secret" # Secret, Service, ConfigMap, etc.
+        kind: Secret # Secret, Service, ConfigMap, etc.
         #name: "" # (optional): restricts the grant to a single named object. If omitted, the grant covers all objects of that kind in the namespace
 
 secretMounts: []

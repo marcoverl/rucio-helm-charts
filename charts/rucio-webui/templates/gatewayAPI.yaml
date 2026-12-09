@@ -19,12 +19,10 @@ metadata:
 spec:
   parentRefs:
     {{- range $httpRoute.parentRefs }}
-    - name: {{ .name }}
-      {{- if .group }}
-      group: {{ .group }}
-      {{- end }}
-      {{- if .kind }}
-      kind: {{ .kind }}
+    - group: {{ .group | default "gateway.networking.k8s.io" }}
+      kind: {{ .kind | default "Gateway" }}
+      {{- if .name }}
+      name: {{ .name }}
       {{- end }}
       {{- if .namespace }}
       namespace: {{ .namespace }}
@@ -41,30 +39,24 @@ spec:
   {{- end }}
   rules:
     {{- range $httpRoute.rules }}
-    - {{- if .matches }}
-      matches:
-        {{- range .matches }}
-        - path:
-            type: {{ .path.type }}
-            value: {{ .path.value | quote }}
-        {{- end }}
-      {{- end }}
-      {{- if .backendRefs }}
-      backendRefs:
+    - backendRefs:
         {{- range .backendRefs }}
-        - name: {{ .name | default $fullName }}
+        - group: {{ .group | default "" }}
+          kind: {{ .kind | default "Service" }}
+          name: {{ .name | default $fullName }}
           port: {{ .port | default $.Values.service.port }}
-          {{- if .weight }}
-          weight: {{ .weight }}
-          {{- end }}
+          weight: {{ if hasKey . "weight" }}{{ .weight }}{{ else }}1{{ end }}
         {{- end }}
+      {{- with .matches }}
+      matches:
+        {{- toYaml . | nindent 8 }}
       {{- end }}
     {{- end }}
 {{- end }}
 {{- if .Values.gatewayAPI.tlsRoute.enabled }}
 {{- $tlsRoute := .Values.gatewayAPI.tlsRoute }}
 ---
-apiVersion: gateway.networking.k8s.io/v1
+apiVersion: {{ $tlsRoute.apiVersion | default "gateway.networking.k8s.io/v1" }}
 kind: TLSRoute
 metadata:
   name: {{ $fullName }}
@@ -80,7 +72,11 @@ metadata:
 spec:
   parentRefs:
     {{- range $tlsRoute.parentRefs }}
-    - name: {{ .name }}
+    - group: {{ .group | default "gateway.networking.k8s.io" }}
+      kind: {{ .kind | default "Gateway" }}
+      {{- if .name }}
+      name: {{ .name }}
+      {{- end }}
       {{- if .namespace }}
       namespace: {{ .namespace }}
       {{- end }}
@@ -96,22 +92,20 @@ spec:
   {{- end }}
   rules:
     {{- range $tlsRoute.rules }}
-    - {{- if .backendRefs }}
-      backendRefs:
+    - backendRefs:
         {{- range .backendRefs }}
-        - name: {{ .name | default $fullName }}
+        - group: {{ .group | default "" }}
+          kind: {{ .kind | default "Service" }}
+          name: {{ .name | default $fullName }}
           port: {{ .port | default $.Values.service.port }}
-          {{- if .weight }}
-          weight: {{ .weight }}
-          {{- end }}
+          weight: {{ if hasKey . "weight" }}{{ .weight }}{{ else }}1{{ end }}
         {{- end }}
-      {{- end }}
     {{- end }}
 {{- end }}
 {{- if .Values.gatewayAPI.referenceGrant.enabled }}
 {{- $referenceGrant := .Values.gatewayAPI.referenceGrant }}
 ---
-apiVersion: gateway.networking.k8s.io/v1beta1
+apiVersion: {{ $referenceGrant.apiVersion | default "gateway.networking.k8s.io/v1beta1" }}
 kind: ReferenceGrant
 metadata:
   name: {{ $referenceGrant.name }}
@@ -129,8 +123,8 @@ spec:
     {{- range $referenceGrant.to }}
     - group: {{ .group | default "" | quote }}
       kind: {{ .kind }}
-      {{- if .name }}
-      name: {{ .name }}
+      {{- with .name }}
+      name: {{ . }}
       {{- end }}
     {{- end }}
 {{- end }}
