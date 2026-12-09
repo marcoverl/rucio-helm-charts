@@ -101,27 +101,44 @@ gatewayAPI:
   httpRoute:
     enabled: false
     annotations: {}
-    parentRefs:
-      - name: traefik-shared-gateway #  gateway name
-        namespace: "gateway-system"
-        sectionName: "https"
     hostnames:
     #  - my.rucio.test
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: traefik-shared-gateway # gateway name
+      namespace: "gateway-system"
+      sectionName: "https"
     rules:
-      - matches:
-          - path:
-              type: PathPrefix
-              value: /
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: rucio-webui
+        port: 80
+        weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
 
   tlsRoute:
     enabled: false
     annotations: {}
-    parentRefs:
-      - name: traefik-shared-gateway
-        namespace: "gateway-system"
-        sectionName: "tls-passthrough-gw"
     hostnames:
     #  - my.rucio.test
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: traefik-shared-gateway # gateway name
+      namespace: "gateway-system"
+      sectionName: "tls-passthrough-gw"
+    rules:
+    - backendRefs:
+      - group: ""
+        kind: Service
+        name: rucio-webui
+        port: 443
+        weight: 1
 
   referenceGrant:
     enabled: false

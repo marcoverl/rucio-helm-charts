@@ -293,14 +293,14 @@ gatewayAPI:
   httpRoute:
     enabled: false
     annotations: {}
-    parentRefs:
-      - name: traefik-shared-gateway # gateway name
-        namespace: "gateway-system"
-        sectionName: "https"
-        port: 80 # service port
-        weight: 1 
     hostnames:
     #  - my.rucio.test
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: traefik-shared-gateway # gateway name
+      namespace: "gateway-system"
+      sectionName: "https"
     rules:
     - backendRefs:
       - group: ""
@@ -316,12 +316,14 @@ gatewayAPI:
   tlsRoute:
     enabled: false
     annotations: {}
-    parentRefs:
-      - name: traefik-shared-gateway # gateway name
-        namespace: "gateway-system"
-        sectionName: "tls-passthrough-gw"
     hostnames:
     #  - my.rucio.test
+    parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: traefik-shared-gateway # gateway name
+      namespace: "gateway-system"
+      sectionName: "tls-passthrough-gw"
     rules:
     - backendRefs:
       - group: ""
