@@ -39,16 +39,14 @@ spec:
   {{- end }}
   rules:
     {{- range $httpRoute.rules }}
-      {{- if .backendRefs }}
     - backendRefs:
-        {{- range .backendRefs }}
+        {{- range (.backendRefs | default (list (dict))) }}
         - group: {{ .group | default "" | quote }}
           kind: {{ .kind | default "Service" }}
           name: {{ .name | default $fullName }}
-          port: {{ .port | default $.Values.service.port }}
+          port: {{ .port | default 80 }}
           weight: {{ if hasKey . "weight" }}{{ .weight }}{{ else }}1{{ end }}
         {{- end }}
-      {{- end }}
       {{- with .matches }}
       matches:
         {{- toYaml . | nindent 8 }}
