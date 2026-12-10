@@ -96,6 +96,8 @@ ingress:
     - secretName: rucio-webui.tls-secret
 
 ## Gateway API parameters: to be replaced with the values of your Gateway and ReferenceGrant resource
+## Support depends on your Gateway controller implementation.
+## See the [Gateway API documentation](https://gateway-api.sigs.k8s.io/) for details.
 gatewayAPI:
   enabled: false
   httpRoute:
