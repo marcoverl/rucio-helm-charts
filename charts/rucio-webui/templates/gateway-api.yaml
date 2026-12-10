@@ -21,14 +21,15 @@ spec:
     {{- range $httpRoute.parentRefs }}
     - group: {{ .group | default "gateway.networking.k8s.io" }}
       kind: {{ .kind | default "Gateway" }}
-      {{- if .name }}
-      name: {{ .name }}
-      {{- end }}
+      name: {{ (required "parentRefs needs name" .name) }}
       {{- if .namespace }}
       namespace: {{ .namespace }}
       {{- end }}
       {{- if .sectionName }}
       sectionName: {{ .sectionName }}
+      {{- end }}
+      {{- if .port }}
+      port: {{ .port }}
       {{- end }}
     {{- end }}
   {{- if $httpRoute.hostnames }}
@@ -44,12 +45,34 @@ spec:
         - group: {{ .group | default "" | quote }}
           kind: {{ .kind | default "Service" }}
           name: {{ .name | default $fullName }}
-          port: {{ .port | default 80 }}
+          {{- if .namespace }}
+          namespace: {{ .namespace }}
+          {{- end }}
+          {{- if .port }}
+          port: {{ .port }}
+          {{- else if eq (.kind | default "Service") "Service" }}
+          port: {{ required "Service backendRef needs .port or service.port" $.Values.service.port }}
+          {{- end }}
           weight: {{ if hasKey . "weight" }}{{ .weight }}{{ else }}1{{ end }}
+          {{- with .filters }}
+          filters:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
         {{- end }}
       {{- with .matches }}
       matches:
         {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .filters }}
+      filters:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .timeouts }}
+      timeouts:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .name }}
+      name: {{ .name }}
       {{- end }}
     {{- end }}
 {{- end }}
@@ -74,14 +97,15 @@ spec:
     {{- range $tlsRoute.parentRefs }}
     - group: {{ .group | default "gateway.networking.k8s.io" }}
       kind: {{ .kind | default "Gateway" }}
-      {{- if .name }}
-      name: {{ .name }}
-      {{- end }}
+      name: {{ (required "parentRefs needs name" .name) }}
       {{- if .namespace }}
       namespace: {{ .namespace }}
       {{- end }}
       {{- if .sectionName }}
       sectionName: {{ .sectionName }}
+      {{- end }}
+      {{- if .port }}
+      port: {{ .port }}
       {{- end }}
     {{- end }}
   {{- if $tlsRoute.hostnames }}
@@ -97,9 +121,19 @@ spec:
         - group: {{ .group | default "" | quote }}
           kind: {{ .kind | default "Service" }}
           name: {{ .name | default $fullName }}
-          port: {{ .port | default $.Values.service.port }}
+          {{- if .namespace }}
+          namespace: {{ .namespace }}
+          {{- end }}
+          {{- if .port }}
+          port: {{ .port }}
+          {{- else if eq (.kind | default "Service") "Service" }}
+          port: {{ required "Service backendRef needs .port or service.port" $.Values.service.port }}
+          {{- end }}
           weight: {{ if hasKey . "weight" }}{{ .weight }}{{ else }}1{{ end }}
         {{- end }}
+      {{- if .name }}
+      name: {{ .name }}
+      {{- end }}
     {{- end }}
 {{- end }}
 {{- if .Values.gatewayAPI.referenceGrant.enabled }}
@@ -116,15 +150,15 @@ spec:
   from:
     {{- range $referenceGrant.from }}
     - group: {{ .group | default "gateway.networking.k8s.io" }}
-      kind: {{ .kind }}
-      namespace: {{ .namespace }}
+      kind: {{ required "ReferenceGrant.from needs .kind" .kind }}
+      namespace: {{ required "ReferenceGrant.from needs .namespace" .namespace }}
     {{- end }}
   to:
     {{- range $referenceGrant.to }}
     - group: {{ .group | default "" | quote }}
-      kind: {{ .kind }}
-      {{- with .name }}
-      name: {{ . }}
+      kind: {{ required "ReferenceGrant.to needs .kind" .kind }}
+      {{- if .name }}
+      name: {{ .name }}
       {{- end }}
     {{- end }}
 {{- end }}
