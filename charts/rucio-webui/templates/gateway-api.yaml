@@ -1,8 +1,7 @@
 {{- if gt (int .Values.replicaCount) 0 -}}
-{{- if .Values.gatewayAPI.enabled -}}
 {{- $fullName := include "rucio.fullname" . -}}
-{{- if .Values.gatewayAPI.httpRoute.enabled -}}
-{{- $httpRoute := .Values.gatewayAPI.httpRoute -}}
+{{- if .Values.httpRoute.enabled -}}
+{{- $httpRoute := .Values.httpRoute -}}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -76,8 +75,8 @@ spec:
       {{- end }}
     {{- end }}
 {{- end }}
-{{- if .Values.gatewayAPI.tlsRoute.enabled }}
-{{- $tlsRoute := .Values.gatewayAPI.tlsRoute }}
+{{- if .Values.tlsRoute.enabled }}
+{{- $tlsRoute := .Values.tlsRoute }}
 ---
 apiVersion: {{ $tlsRoute.apiVersion | default "gateway.networking.k8s.io/v1" }}
 kind: TLSRoute
@@ -136,8 +135,8 @@ spec:
       {{- end }}
     {{- end }}
 {{- end }}
-{{- if .Values.gatewayAPI.referenceGrant.enabled }}
-{{- $referenceGrant := .Values.gatewayAPI.referenceGrant }}
+{{- if .Values.referenceGrant.enabled }}
+{{- $referenceGrant := .Values.referenceGrant }}
 ---
 apiVersion: {{ $referenceGrant.apiVersion | default "gateway.networking.k8s.io/v1beta1" }}
 kind: ReferenceGrant
@@ -161,6 +160,5 @@ spec:
       name: {{ .name }}
       {{- end }}
     {{- end }}
-{{- end }}
 {{- end }}
 {{- end }}
